@@ -1,77 +1,52 @@
 # SmoothFPS
 
-A client-side Fabric performance mod for **Minecraft 1.21.11**.
+Client-side Fabric performance diagnostics and safe optimization foundation for **Minecraft Java 1.21.11**.
 
-SmoothFPS is designed to improve client efficiency without silently changing Minecraft gameplay or server-authoritative simulation.
+## Version 0.3.0
 
-## Current status
+This build combines the current safe, verifiable foundations:
 
-**Version 0.2.0 — expanded diagnostics foundation.**
+- Persistent config at `.minecraft/config/smoothfps.json`.
+- Client tick workload average, peak and approximate p95 histogram bucket.
+- JVM heap, garbage-collection, thread and processor diagnostics.
+- HUD callback frame-interval sampling with approximate FPS, average, peak and p95 bucket.
+- Configurable logging interval (2–60 seconds).
+- Java 21 build via GitHub Actions.
 
-Implemented:
-- Fabric client initialization.
-- Persistent configuration at `.minecraft/config/smoothfps.json`.
-- Client tick-workload average, peak, and approximate p95 bucket.
-- JVM heap usage, committed/max heap, garbage-collection deltas, active-thread estimate, and available processor count.
-- Configurable diagnostics logging interval.
-- GitHub Actions build workflow.
-
-The current release is instrumentation, not a claim of increased FPS. It does not yet change chunk loading, rendering, entity behavior, or world simulation.
-
-## Configuration
-
-On first launch, SmoothFPS creates `config/smoothfps.json`.
+### Configuration
 
 ```json
 {
   "diagnosticsEnabled": true,
+  "frameDiagnosticsEnabled": true,
   "logIntervalSeconds": 10
 }
 ```
 
-- `diagnosticsEnabled`: enable or disable periodic reports.
-- `logIntervalSeconds`: report interval, clamped to 2–60 seconds.
+Restart Minecraft after editing the config.
 
-Tick workload measures time around Fabric's client tick callbacks. The p95 value is an approximate histogram bucket, not an exact percentile. Heap and GC values describe JVM memory/collection activity; active thread count is an estimate. These values are **not** FPS, frame time, server TPS, or network ping.
+### Interpreting measurements
+
+Tick workload is time spent between Fabric client tick callbacks. Frame diagnostics measure intervals between HUD render callbacks. They are useful estimates, not GPU timings; they can include VSync, scheduling and other effects. Neither metric is server TPS or network ping. Approximate FPS is derived from the average HUD-frame interval.
+
+## Seven development areas
+
+| Area | Status in this build |
+| --- | --- |
+| FPS/frame-time diagnostics | Implemented as HUD callback interval estimates |
+| Chunk rendering optimization | Not enabled; needs version-specific profiling and safe render pipeline hooks |
+| Render-only entity culling | Not enabled; must be validated against visibility, outline, nameplate and mod compatibility |
+| CPU/memory analysis | Tick and JVM diagnostics implemented; deeper profiling remains |
+| Adaptive optimization | Not enabled; no automatic quality changes without measured evidence and user control |
+| In-game settings screen | Not yet implemented; config file is currently the supported control |
+| Compatibility/regression tests | CI compile/build check is enabled; in-game compatibility testing remains |
+
+## Safety principles
+
+SmoothFPS does not remove entities, suppress entity/world ticks, alter redstone, change server-authoritative behavior, force an FPS cap, or promise unlimited FPS/render distance. Rendering optimizations will only be enabled after correctness and compatibility testing.
 
 ## Build
 
-Requirements:
-- Minecraft 1.21.11
-- Java 21
-- Fabric Loader and Fabric API compatible with 1.21.11
-- Gradle
+Requirements: Java 21, Gradle, Fabric Loader and Fabric API for Minecraft 1.21.11.
 
-Run:
-
-```bash
-gradle build
-```
-
-The distributable remapped JAR is written to `build/libs/`.
-
-## Roadmap
-
-- [x] Fabric client foundation
-- [x] Persistent configuration
-- [x] Client tick-workload diagnostics
-- [x] Approximate tick p95 and JVM resource diagnostics
-- [ ] FPS and frame-time diagnostics
-- [ ] Chunk task and rendering profiling
-- [ ] Safe render-only entity culling analysis
-- [ ] Profile-guided optimizations with reversible settings
-- [ ] In-game configuration screen
-- [ ] Compatibility and performance regression tests
-
-## Safety and compatibility principles
-
-1. Measure before optimizing.
-2. Do not delete, freeze, or unload entities to fake performance gains.
-3. Do not skip redstone, block entity, or world simulation ticks.
-4. Keep server-authoritative behavior unchanged.
-5. Make every visual trade-off optional and clearly described.
-6. Never promise unlimited FPS or render distance; hardware and world complexity still set limits.
-
-## License
-
-All rights reserved for now. A reuse license can be selected by the repository owner later.
+Run `gradle build`. The remapped JAR is produced in `build/libs/`.
