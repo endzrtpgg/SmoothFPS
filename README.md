@@ -1,46 +1,82 @@
 # SmoothFPS
 
-A client-side Fabric performance mod for Minecraft **1.21.11**.
+A client-side Fabric performance mod for **Minecraft 1.21.11**.
 
-SmoothFPS is being developed around one rule: optimize work without silently changing gameplay. It will prioritize measurable improvements, safe fallbacks, and clear configuration.
+SmoothFPS combines diagnostics and future optimizations into one performance engine. Its core rule is simple: improve efficiency without silently changing Minecraft's gameplay or server-authoritative simulation.
 
-## Goals
-- Improve chunk preparation and rendering throughput.
-- Reduce avoidable client-side work while preserving visible and gameplay-relevant behavior.
-- Profile entity and block-entity costs before applying targeted optimizations.
-- Provide adaptive performance controls with conservative defaults.
-- Never promise unlimited render distance or unlimited FPS: hardware, memory, world complexity, and server limits still matter.
+## Current status
 
-## Development status
-**Early development — starter project.** The current code is only the Fabric client entrypoint. No gameplay or rendering behavior is modified yet.
+**Version 0.1.0 — integrated foundation.**
 
-## Requirements
-- Minecraft 1.21.11
-- Fabric Loader 0.18.1 or newer compatible release
-- Java 21
-- Fabric API 0.141.7+1.21.11
-- Gradle 9.2.1 (or use a Gradle wrapper)
+Implemented:
+- Fabric client initialization.
+- Persistent configuration at `.minecraft/config/smoothfps.json`.
+- Client tick-time diagnostics with average and peak processing time.
+- Configurable diagnostics logging interval.
+- GitHub Actions build workflow.
+
+Not implemented yet:
+- Chunk-rendering or chunk-loading changes.
+- Entity-rendering optimizations.
+- GPU/render-pipeline changes.
+- Adaptive quality changes.
+- An in-game settings screen.
+
+These require profiling and version-specific testing before being enabled.
+
+## Configuration
+
+On first launch, SmoothFPS creates `config/smoothfps.json`.
+
+```json
+{
+  "diagnosticsEnabled": true,
+  "logIntervalSeconds": 10
+}
+```
+
+- `diagnosticsEnabled`: enable or disable periodic client tick-time reports.
+- `logIntervalSeconds`: report interval, clamped to 2–60 seconds.
+
+The diagnostics measure client tick processing time. They are **not** a measurement of FPS, server TPS, or network ping.
 
 ## Build
+
+Requirements:
+- Minecraft 1.21.11
+- Java 21
+- Fabric Loader and Fabric API compatible with 1.21.11
+- Gradle
+
+Run:
+
 ```bash
 gradle build
 ```
-The remapped mod JAR will be in `build/libs/`.
 
-## Design principles
-1. Measure first; optimize only after profiling.
-2. Keep server-authoritative simulation and game rules intact.
-3. Do not unload, delete, or freeze entities to manufacture performance.
-4. Keep options reversible and document visual or gameplay trade-offs.
-5. Test single-player and multiplayer separately.
+The distributable remapped JAR is written to `build/libs/`.
 
-## Planned modules
-- [ ] Baseline diagnostics and profiling
-- [ ] Chunk task scheduling analysis
-- [ ] Render pipeline optimization
-- [ ] Entity visibility/culling analysis (render-only; no simulation changes)
-- [ ] Configuration and adaptive quality controls
-- [ ] Automated build and compatibility tests
+## Roadmap
+
+- [x] Fabric client foundation
+- [x] Persistent configuration
+- [x] Client tick-time diagnostics
+- [ ] FPS and frame-time diagnostics
+- [ ] Chunk task and rendering profiling
+- [ ] Safe render-only entity culling analysis
+- [ ] Profile-guided optimizations with reversible settings
+- [ ] In-game configuration screen
+- [ ] Compatibility and performance regression tests
+
+## Safety and compatibility principles
+
+1. Measure before optimizing.
+2. Do not delete, freeze, or unload entities to fake performance gains.
+3. Do not skip redstone, block entity, or world simulation ticks.
+4. Keep server-authoritative behavior unchanged.
+5. Make every visual trade-off optional and clearly described.
+6. Never promise unlimited FPS or render distance; hardware and world complexity still set limits.
 
 ## License
-No license has been selected yet. All rights reserved by default until a license is added.
+
+All rights reserved for now. A reuse license can be selected by the repository owner later.
