@@ -26,9 +26,9 @@ public final class SmoothFPSClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> tickMonitor.endTick());
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> frameMonitor.onHudFrame());
 
-        LOGGER.info("SmoothFPS 0.3.0 initialized. Tick diagnostics: {}, frame diagnostics: {}",
+        LOGGER.info("SmoothFPS 0.4.0 initialized. Tick diagnostics: {}, frame diagnostics: {}",
                 config.diagnosticsEnabled ? "enabled" : "disabled",
                 config.frameDiagnosticsEnabled ? "enabled" : "disabled");
-        LOGGER.info("All current features are observational; world simulation and rendering decisions are unchanged.");
+        LOGGER.info("Frame metrics are HUD callback estimates, not GPU timings; no gameplay simulation is modified.");
     }
 }

@@ -1,19 +1,31 @@
 # SmoothFPS
 
-Client-side Fabric performance diagnostics and safe optimization foundation for **Minecraft Java 1.21.11**.
+Client-side Fabric performance diagnostics and a safe optimization foundation for **Minecraft Java 1.21.11**.
 
-## Version 0.3.0
+## Version 0.4.0
 
-This build combines the current safe, verifiable foundations:
+This build focuses on making performance changes measurable:
 
 - Persistent config at `.minecraft/config/smoothfps.json`.
 - Client tick workload average, peak and approximate p95 histogram bucket.
 - JVM heap, garbage-collection, thread and processor diagnostics.
-- HUD callback frame-interval sampling with approximate FPS, average, peak and p95 bucket.
+- HUD callback frame-interval sampling with estimated average FPS and frame time.
+- Approximate 1% low FPS derived from the p99 frame-interval histogram bucket.
+- p95/p99 frame-interval buckets and peak frame interval.
 - Configurable logging interval (2–60 seconds).
 - Java 21 build via GitHub Actions.
 
-### Configuration
+## Fair before/after FPS test
+
+A build cannot measure a performance difference on your computer by itself. Use the same world, position, camera direction, graphics settings, render distance, resource packs and background apps for both runs.
+
+1. With the previous version installed, stand at the test location for at least 60 seconds. Copy several `HUD frame estimate` lines from `.minecraft/logs/latest.log`.
+2. Install this build, restart Minecraft, return to the same location and repeat for at least 60 seconds.
+3. Compare the **avg FPS**, **1% low~FPS**, **avg frame**, **p95/p99 bucket** and **peak** values. Use the average of several intervals, not a single line.
+
+The 1% low is an estimate based on a histogram bucket, not an exact percentile. HUD callback intervals are not GPU timer measurements and can include VSync, scheduling and other effects. Tick workload is not frame time, server TPS or network ping.
+
+## Configuration
 
 ```json
 {
@@ -25,25 +37,9 @@ This build combines the current safe, verifiable foundations:
 
 Restart Minecraft after editing the config.
 
-### Interpreting measurements
+## Optimization status and safety
 
-Tick workload is time spent between Fabric client tick callbacks. Frame diagnostics measure intervals between HUD render callbacks. They are useful estimates, not GPU timings; they can include VSync, scheduling and other effects. Neither metric is server TPS or network ping. Approximate FPS is derived from the average HUD-frame interval.
-
-## Seven development areas
-
-| Area | Status in this build |
-| --- | --- |
-| FPS/frame-time diagnostics | Implemented as HUD callback interval estimates |
-| Chunk rendering optimization | Not enabled; needs version-specific profiling and safe render pipeline hooks |
-| Render-only entity culling | Not enabled; must be validated against visibility, outline, nameplate and mod compatibility |
-| CPU/memory analysis | Tick and JVM diagnostics implemented; deeper profiling remains |
-| Adaptive optimization | Not enabled; no automatic quality changes without measured evidence and user control |
-| In-game settings screen | Not yet implemented; config file is currently the supported control |
-| Compatibility/regression tests | CI compile/build check is enabled; in-game compatibility testing remains |
-
-## Safety principles
-
-SmoothFPS does not remove entities, suppress entity/world ticks, alter redstone, change server-authoritative behavior, force an FPS cap, or promise unlimited FPS/render distance. Rendering optimizations will only be enabled after correctness and compatibility testing.
+This version improves measurement and does not claim an FPS gain before a controlled test. It does not remove entities, suppress entity/world ticks, alter redstone, change server-authoritative behavior, force an FPS cap, or promise unlimited FPS/render distance. Chunk renderer and entity-culling changes are not enabled because they require version-specific render-pipeline validation; enabling unverified hooks could cause rendering bugs or mod conflicts.
 
 ## Build
 
