@@ -1,39 +1,18 @@
 # SmoothFPS
 
-Client-side Fabric performance preset and optional diagnostics for **Minecraft Java 1.21.11**.
+Client-side Fabric mod for **Minecraft Java 1.21.11** with optional low-overhead diagnostics.
 
-## Version 0.5.0
+## Version 0.5.1
 
-This release applies a practical, conservative performance preset by default:
+**SmoothFPS does not automatically change any Minecraft settings.** It does not modify render distance, entity distance, simulation distance, graphics, FPS limit, VSync, or monitor refresh rate. Legacy preset fields in old config files are ignored and disabled during migration.
 
-- Caps render distance at 8 chunks (only lowers it if the current value is higher).
-- Caps entity render distance scaling at 75% (only lowers it if the current value is higher).
-- Leaves simulation distance, game ticks, entity behavior, redstone, FPS limit, VSync and monitor refresh settings unchanged.
-- Keeps diagnostic tick/frame callbacks disabled by default to avoid their own overhead.
-
-Lower visual distances reduce the amount of world and entity rendering work. The trade-off is that distant chunks and entities become less visible. The preset does not guarantee a fixed FPS gain; the result depends on the PC, world, GPU/CPU bottleneck and other installed mods.
+Diagnostic tick and frame callbacks remain disabled by default to avoid adding measurement overhead. This release removes the automatic settings preset; it does not claim a rendering-engine FPS boost.
 
 ## Configuration
 
-Edit `.minecraft/config/smoothfps.json` while Minecraft is closed:
+File: `.minecraft/config/smoothfps.json`
 
-```json
-{
-  "configVersion": 3,
-  "diagnosticsEnabled": false,
-  "frameDiagnosticsEnabled": false,
-  "performanceModeEnabled": true,
-  "targetRenderDistance": 8,
-  "maxEntityDistance": 0.75,
-  "logIntervalSeconds": 10
-}
-```
-
-Set `performanceModeEnabled` to `false` to stop SmoothFPS from applying the preset on startup. You can also change the two target values. Minecraft's video settings remain editable in-game after startup.
-
-## Safety and compatibility
-
-SmoothFPS does not remove entities, suppress entity/world ticks, alter redstone, change server-authoritative behavior, change simulation distance, force an FPS cap, or promise unlimited FPS. Diagnostics remain opt-in.
+Diagnostics can be enabled manually. Existing settings are preserved; legacy preset values are not applied.
 
 ## Build
 
