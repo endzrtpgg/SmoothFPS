@@ -16,7 +16,7 @@ public final class SmoothFPSConfig {
     private static final Path CONFIG_PATH =
             FabricLoader.getInstance().getConfigDir().resolve("smoothfps.json");
 
-    public int configVersion = CURRENT_CONFIG_VERSION;
+    public int configVersion = 0;
     public boolean diagnosticsEnabled = false;
     public boolean frameDiagnosticsEnabled = false;
     public int logIntervalSeconds = 10;
