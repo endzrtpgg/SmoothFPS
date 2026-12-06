@@ -4,14 +4,16 @@ import dev.smoothfps.config.SmoothFPSConfig;
 import dev.smoothfps.diagnostics.FrameTimeMonitor;
 import dev.smoothfps.diagnostics.PerformanceMonitor;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Client entrypoint. Optional diagnostics are disabled by default to keep
- * SmoothFPS' own per-tick and per-frame overhead out of normal gameplay.
+ * Client entrypoint. The default performance preset reduces expensive visual
+ * distances without changing simulation, FPS caps, or server-side behavior.
  */
 public final class SmoothFPSClient implements ClientModInitializer {
     public static final String MOD_ID = "smoothfps";
@@ -32,9 +34,35 @@ public final class SmoothFPSClient implements ClientModInitializer {
             HudRenderCallback.EVENT.register((drawContext, tickCounter) -> frameMonitor.onHudFrame());
         }
 
-        LOGGER.info("SmoothFPS 0.4.1 initialized. Tick diagnostics: {}, frame diagnostics: {}",
+        if (config.performanceModeEnabled) {
+            ClientLifecycleEvents.CLIENT_STARTED.register(client -> applyPerformancePreset(client, config));
+        }
+
+        LOGGER.info("SmoothFPS 0.5.0 initialized. Performance preset: {}, tick diagnostics: {}, frame diagnostics: {}",
+                config.performanceModeEnabled ? "enabled" : "disabled",
                 config.diagnosticsEnabled ? "enabled" : "disabled",
                 config.frameDiagnosticsEnabled ? "enabled" : "disabled");
-        LOGGER.info("Diagnostics are opt-in to minimize SmoothFPS overhead; no gameplay simulation is modified.");
+    }
+
+    private static void applyPerformancePreset(Minecraft client, SmoothFPSConfig config) {
+        int oldRenderDistance = client.options.renderDistance().get();
+        double oldEntityDistance = client.options.entityDistanceScaling().get();
+
+        int targetRenderDistance = Math.max(2, Math.min(32, config.targetRenderDistance));
+        double targetEntityDistance = Math.max(0.25, Math.min(1.0, config.maxEntityDistance));
+
+        // Only lower expensive visual settings. Never raise a user's existing
+        // settings, change simulation distance, or touch the FPS/VSync limit.
+        if (oldRenderDistance > targetRenderDistance) {
+            client.options.renderDistance().set(targetRenderDistance);
+        }
+        if (oldEntityDistance > targetEntityDistance) {
+            client.options.entityDistanceScaling().set(targetEntityDistance);
+        }
+        client.options.save();
+
+        LOGGER.info("SmoothFPS performance preset applied: render distance {} -> {}, entity distance {} -> {}",
+                oldRenderDistance, client.options.renderDistance().get(),
+                oldEntityDistance, client.options.entityDistanceScaling().get());
     }
 }
