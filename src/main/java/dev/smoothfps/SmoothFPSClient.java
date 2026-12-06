@@ -1,17 +1,16 @@
 package dev.smoothfps;
 
 import dev.smoothfps.config.SmoothFPSConfig;
+import dev.smoothfps.diagnostics.FrameTimeMonitor;
 import dev.smoothfps.diagnostics.PerformanceMonitor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Client entrypoint for SmoothFPS.
- *
- * The initial engine measures client tick workload only. It deliberately does
- * not change rendering, world simulation, entities, or server behavior.
+ * Client entrypoint. Diagnostics are observational and do not alter gameplay.
  */
 public final class SmoothFPSClient implements ClientModInitializer {
     public static final String MOD_ID = "smoothfps";
@@ -20,13 +19,16 @@ public final class SmoothFPSClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         SmoothFPSConfig config = SmoothFPSConfig.load();
-        PerformanceMonitor monitor = new PerformanceMonitor(config);
+        PerformanceMonitor tickMonitor = new PerformanceMonitor(config);
+        FrameTimeMonitor frameMonitor = new FrameTimeMonitor(config);
 
-        ClientTickEvents.START_CLIENT_TICK.register(client -> monitor.beginTick());
-        ClientTickEvents.END_CLIENT_TICK.register(client -> monitor.endTick());
+        ClientTickEvents.START_CLIENT_TICK.register(client -> tickMonitor.beginTick());
+        ClientTickEvents.END_CLIENT_TICK.register(client -> tickMonitor.endTick());
+        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> frameMonitor.onHudFrame());
 
-        LOGGER.info("SmoothFPS performance engine initialized.");
-        LOGGER.info("Diagnostics: {}", config.diagnosticsEnabled ? "enabled" : "disabled");
-        LOGGER.info("Gameplay and server simulation are unchanged.");
+        LOGGER.info("SmoothFPS 0.3.0 initialized. Tick diagnostics: {}, frame diagnostics: {}",
+                config.diagnosticsEnabled ? "enabled" : "disabled",
+                config.frameDiagnosticsEnabled ? "enabled" : "disabled");
+        LOGGER.info("All current features are observational; world simulation and rendering decisions are unchanged.");
     }
 }
