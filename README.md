@@ -2,27 +2,22 @@
 
 A client-side Fabric performance mod for **Minecraft 1.21.11**.
 
-SmoothFPS combines diagnostics and future optimizations into one performance engine. Its core rule is simple: improve efficiency without silently changing Minecraft's gameplay or server-authoritative simulation.
+SmoothFPS combines low-overhead diagnostics with carefully tested client optimizations. Its core rule is to improve efficiency without silently changing Minecraft gameplay or server-authoritative simulation.
 
 ## Current status
 
-**Version 0.1.0 — integrated foundation.**
+**Version 0.2.0 — expanded diagnostics foundation.**
 
 Implemented:
 - Fabric client initialization.
 - Persistent configuration at `.minecraft/config/smoothfps.json`.
-- Client tick-time diagnostics with average and peak processing time.
+- Client tick-workload average and peak measurements.
+- Approximate p95 tick-workload bucket.
+- JVM garbage-collection count and time deltas per report interval.
 - Configurable diagnostics logging interval.
 - GitHub Actions build workflow.
 
-Not implemented yet:
-- Chunk-rendering or chunk-loading changes.
-- Entity-rendering optimizations.
-- GPU/render-pipeline changes.
-- Adaptive quality changes.
-- An in-game settings screen.
-
-These require profiling and version-specific testing before being enabled.
+The current release is instrumentation, not a claim of increased FPS. It does not yet change chunk loading, rendering, entity behavior, or world simulation.
 
 ## Configuration
 
@@ -35,10 +30,10 @@ On first launch, SmoothFPS creates `config/smoothfps.json`.
 }
 ```
 
-- `diagnosticsEnabled`: enable or disable periodic client tick-time reports.
+- `diagnosticsEnabled`: enable or disable periodic reports.
 - `logIntervalSeconds`: report interval, clamped to 2–60 seconds.
 
-The diagnostics measure client tick processing time. They are **not** a measurement of FPS, server TPS, or network ping.
+Tick workload measures time around Fabric's client tick callbacks. The p95 value is an approximate upper bucket, not an exact percentile. GC values are JVM-wide totals observed during the report interval. These values are **not** FPS, frame time, server TPS, or network ping.
 
 ## Build
 
@@ -60,7 +55,8 @@ The distributable remapped JAR is written to `build/libs/`.
 
 - [x] Fabric client foundation
 - [x] Persistent configuration
-- [x] Client tick-time diagnostics
+- [x] Client tick-workload diagnostics
+- [x] Approximate tick p95 and JVM GC diagnostics
 - [ ] FPS and frame-time diagnostics
 - [ ] Chunk task and rendering profiling
 - [ ] Safe render-only entity culling analysis
