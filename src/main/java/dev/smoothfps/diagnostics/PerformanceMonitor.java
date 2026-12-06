@@ -9,14 +9,15 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Low-overhead diagnostics for client tick workload and JVM garbage collection.
+ * Low-overhead diagnostics for client tick workload and JVM resource usage.
  *
  * Tick workload is not frame time, FPS, server TPS, or network latency.
  */
 public final class PerformanceMonitor {
     private static final long[] BUCKET_LIMITS_NANOS = {
             1_000_000L, 2_000_000L, 4_000_000L, 8_000_000L,
-            16_000_000L, 33_000_000L, 50_000_000L
+            12_000_000L, 16_000_000L, 20_000_000L, 33_000_000L,
+            50_000_000L
     };
 
     private final SmoothFPSConfig config;
@@ -82,16 +83,26 @@ public final class PerformanceMonitor {
         long gcMillis = readGcMillis();
         long gcCollectionDelta = delta(lastGcCollections, gcCollections);
         long gcTimeDelta = delta(lastGcMillis, gcMillis);
+        Runtime runtime = Runtime.getRuntime();
+        long usedHeapMiB = (runtime.totalMemory() - runtime.freeMemory()) / (1024L * 1024L);
+        long allocatedHeapMiB = runtime.totalMemory() / (1024L * 1024L);
+        long maxHeapMiB = runtime.maxMemory() / (1024L * 1024L);
 
         SmoothFPSClient.LOGGER.info(
                 "Client tick workload: avg={} ms, p95 bucket={} ms, peak={} ms, samples={}; "
-                        + "GC during interval: collections={}, time={} ms",
+                        + "JVM heap: used={} MiB, committed={} MiB, max={} MiB; "
+                        + "GC interval: collections={}, time={} ms; threads={}, processors={}",
                 formatMs(averageMs),
                 p95BucketMs,
                 formatMs(peakMs),
                 measuredTicks,
+                usedHeapMiB,
+                allocatedHeapMiB,
+                maxHeapMiB,
                 gcCollectionDelta,
-                gcTimeDelta
+                gcTimeDelta,
+                Thread.activeCount(),
+                runtime.availableProcessors()
         );
 
         lastGcCollections = gcCollections;
