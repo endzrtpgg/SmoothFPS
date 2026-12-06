@@ -3,7 +3,7 @@
   "id": "smoothfps",
   "version": "${version}",
   "name": "SmoothFPS",
-  "description": "A performance-focused Fabric client mod built around safe, measurable optimizations.",
+  "description": "A Fabric performance mod powered by the Sodium rendering engine, with optional low-overhead diagnostics.",
   "authors": ["SmoothFPS contributors"],
   "contact": {
     "sources": "https://github.com/endzrtpgg/SmoothFPS"
@@ -17,6 +17,7 @@
     "fabricloader": ">=0.18.1",
     "minecraft": "1.21.11",
     "java": ">=21",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "sodium": ">=0.8.14"
   }
 }
