@@ -2,7 +2,7 @@
 
 A client-side Fabric performance mod for **Minecraft 1.21.11**.
 
-SmoothFPS combines low-overhead diagnostics with carefully tested client optimizations. Its core rule is to improve efficiency without silently changing Minecraft gameplay or server-authoritative simulation.
+SmoothFPS is designed to improve client efficiency without silently changing Minecraft gameplay or server-authoritative simulation.
 
 ## Current status
 
@@ -11,9 +11,8 @@ SmoothFPS combines low-overhead diagnostics with carefully tested client optimiz
 Implemented:
 - Fabric client initialization.
 - Persistent configuration at `.minecraft/config/smoothfps.json`.
-- Client tick-workload average and peak measurements.
-- Approximate p95 tick-workload bucket.
-- JVM garbage-collection count and time deltas per report interval.
+- Client tick-workload average, peak, and approximate p95 bucket.
+- JVM heap usage, committed/max heap, garbage-collection deltas, active-thread estimate, and available processor count.
 - Configurable diagnostics logging interval.
 - GitHub Actions build workflow.
 
@@ -33,7 +32,7 @@ On first launch, SmoothFPS creates `config/smoothfps.json`.
 - `diagnosticsEnabled`: enable or disable periodic reports.
 - `logIntervalSeconds`: report interval, clamped to 2–60 seconds.
 
-Tick workload measures time around Fabric's client tick callbacks. The p95 value is an approximate upper bucket, not an exact percentile. GC values are JVM-wide totals observed during the report interval. These values are **not** FPS, frame time, server TPS, or network ping.
+Tick workload measures time around Fabric's client tick callbacks. The p95 value is an approximate histogram bucket, not an exact percentile. Heap and GC values describe JVM memory/collection activity; active thread count is an estimate. These values are **not** FPS, frame time, server TPS, or network ping.
 
 ## Build
 
@@ -56,7 +55,7 @@ The distributable remapped JAR is written to `build/libs/`.
 - [x] Fabric client foundation
 - [x] Persistent configuration
 - [x] Client tick-workload diagnostics
-- [x] Approximate tick p95 and JVM GC diagnostics
+- [x] Approximate tick p95 and JVM resource diagnostics
 - [ ] FPS and frame-time diagnostics
 - [ ] Chunk task and rendering profiling
 - [ ] Safe render-only entity culling analysis
