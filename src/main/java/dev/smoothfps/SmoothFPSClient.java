@@ -10,7 +10,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Client entrypoint. Diagnostics are observational and do not alter gameplay.
+ * Client entrypoint. Optional diagnostics are disabled by default to keep
+ * SmoothFPS' own per-tick and per-frame overhead out of normal gameplay.
  */
 public final class SmoothFPSClient implements ClientModInitializer {
     public static final String MOD_ID = "smoothfps";
@@ -19,16 +20,21 @@ public final class SmoothFPSClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         SmoothFPSConfig config = SmoothFPSConfig.load();
-        PerformanceMonitor tickMonitor = new PerformanceMonitor(config);
-        FrameTimeMonitor frameMonitor = new FrameTimeMonitor(config);
 
-        ClientTickEvents.START_CLIENT_TICK.register(client -> tickMonitor.beginTick());
-        ClientTickEvents.END_CLIENT_TICK.register(client -> tickMonitor.endTick());
-        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> frameMonitor.onHudFrame());
+        if (config.diagnosticsEnabled) {
+            PerformanceMonitor tickMonitor = new PerformanceMonitor(config);
+            ClientTickEvents.START_CLIENT_TICK.register(client -> tickMonitor.beginTick());
+            ClientTickEvents.END_CLIENT_TICK.register(client -> tickMonitor.endTick());
+        }
 
-        LOGGER.info("SmoothFPS 0.4.0 initialized. Tick diagnostics: {}, frame diagnostics: {}",
+        if (config.frameDiagnosticsEnabled) {
+            FrameTimeMonitor frameMonitor = new FrameTimeMonitor(config);
+            HudRenderCallback.EVENT.register((drawContext, tickCounter) -> frameMonitor.onHudFrame());
+        }
+
+        LOGGER.info("SmoothFPS 0.4.1 initialized. Tick diagnostics: {}, frame diagnostics: {}",
                 config.diagnosticsEnabled ? "enabled" : "disabled",
                 config.frameDiagnosticsEnabled ? "enabled" : "disabled");
-        LOGGER.info("Frame metrics are HUD callback estimates, not GPU timings; no gameplay simulation is modified.");
+        LOGGER.info("Diagnostics are opt-in to minimize SmoothFPS overhead; no gameplay simulation is modified.");
     }
 }
