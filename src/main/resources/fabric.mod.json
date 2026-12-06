@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "smoothfps",
+  "version": "${version}",
+  "name": "SmoothFPS",
+  "description": "A performance-focused Fabric client mod built around safe, measurable optimizations.",
+  "authors": ["SmoothFPS contributors"],
+  "contact": {
+    "sources": "https://github.com/endzrtpgg/SmoothFPS"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.smoothfps.SmoothFPSClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
