@@ -76,7 +76,7 @@ public final class PerformanceMonitor {
     private void logReport() {
         double averageMs = totalTickNanos / (double) measuredTicks / 1_000_000.0;
         double peakMs = maxTickNanos / 1_000_000.0;
-        long p95UpperBoundMs = percentile95UpperBoundMs();
+        String p95BucketMs = percentile95Bucket();
 
         long gcCollections = readGcCollections();
         long gcMillis = readGcMillis();
@@ -84,10 +84,10 @@ public final class PerformanceMonitor {
         long gcTimeDelta = delta(lastGcMillis, gcMillis);
 
         SmoothFPSClient.LOGGER.info(
-                "Client tick workload: avg={} ms, p95<= {} ms, peak={} ms, samples={}; "
+                "Client tick workload: avg={} ms, p95 bucket={} ms, peak={} ms, samples={}; "
                         + "GC during interval: collections={}, time={} ms",
                 formatMs(averageMs),
-                p95UpperBoundMs,
+                p95BucketMs,
                 formatMs(peakMs),
                 measuredTicks,
                 gcCollectionDelta,
@@ -98,7 +98,7 @@ public final class PerformanceMonitor {
         lastGcMillis = gcMillis;
     }
 
-    private long percentile95UpperBoundMs() {
+    private String percentile95Bucket() {
         long target = (long) Math.ceil(measuredTicks * 0.95);
         long cumulative = 0L;
 
@@ -106,11 +106,11 @@ public final class PerformanceMonitor {
             cumulative += tickBuckets[i];
             if (cumulative >= target) {
                 return i < BUCKET_LIMITS_NANOS.length
-                        ? BUCKET_LIMITS_NANOS[i] / 1_000_000L
-                        :  Long.MAX_VALUE;
+                        ? Long.toString(BUCKET_LIMITS_NANOS[i] / 1_000_000L)
+                        : ">50";
             }
         }
-        return Long.MAX_VALUE;
+        return ">50";
     }
 
     private long readGcCollections() {
